@@ -1,28 +1,62 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Linq;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using MamaevExam.Baza;
+using MamaevExam.PagesAndWindows;
 
 namespace MamaevExam
 {
-    /// <summary>
-    /// Логика взаимодействия для MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
+        private Entity _db;
+
         public MainWindow()
         {
             InitializeComponent();
+            _db = new Entity();
+        }
+
+        private void BtnLogin_Click(object sender, RoutedEventArgs e)
+        {
+            string login = tbLogin.Text.Trim();
+            string password = pbPassword.Password;
+
+            User user = GetUser(login, password);
+
+            if (user == null)
+            {
+                ShowLoginError();
+                return;
+            }
+
+            OpenProducts(user);
+        }
+
+        private User GetUser(string login, string password)
+        {
+            return _db.User.FirstOrDefault(x =>
+                x.Login == login &&
+                x.Password == password);
+        }
+
+        private void ShowLoginError()
+        {
+            MessageBox.Show(
+                "Логин или пароль указаны неверно",
+                "Ошибка авторизации",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+
+        private void OpenProducts(User user)
+        {
+            Products window = new Products(user);
+            window.Show();
+            this.Close();
+        }
+
+        private void BtnGuest_Click(object sender, RoutedEventArgs e)
+        {
+            OpenProducts(null);
         }
     }
 }
